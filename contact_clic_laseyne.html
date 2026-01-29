@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IGU CHITS – CLIC La Seyne</title>
+  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>Contacter le CLIC de la Seyne</h1>
+  </header>
+
+  
+<div class="encadre-info">
+  <p>
+    Conformément à la convention entre le service social APA et le DAC Var Ouest, et après application des logigrammes d’articulation, le DAC orientera la situation du patient au service social APA en cas de problématique sociale.
+  </p>
+</div> 
+
+
+  <main>
+  <div class="contact-box">
+    <div class="header-box">
+      Coordonnées du CLIC
+    </div>
+
+    <!-- Logo du CLIC -->
+    <div class="logo-container">
+      <img src="static/logoLaSeyne.png" alt="Logo CLIC" class="clic-logo">
+    </div>
+
+
+      <div class="contact-details">
+        <p>Téléphone : 04 94 06 97 04</p>
+        <p>Email : clic@la-seyne.fr</p>
+      </div>
+      <p class="info-message">
+  Ce CLIC ne dispose pas encore de fiche d’orientation spécifique.<br>
+  Vous pouvez contacter directement le dispositif ou leur envoyer la fiche d’orientation du DAC
+      </p>
+      <a href="file/formulaireDAC.docx" download class="form-button">Télécharger la fiche d'orientation du DAC à transmettre au CLIC</a>
+      </div>
+
+      <div id="madExtra"></div>
+
+<div id="madExtra"></div>
+
+<script>
+(function(){
+  const p = new URLSearchParams(location.search);
+  const mad = p.get("mad");  // simple | renforce | impossible
+  const crt = p.get("crt");  // beausset | felix_pey | mar_vivo | provence_verdon | clemenceau
+  const extra = document.getElementById("madExtra");
+  if (!extra || !mad) return;
+
+  const CRT_LABELS = {
+    beausset: "CRT du Beausset",
+    felix_pey: "CRT Félix Pey",
+    mar_vivo: "CRT Mar Vivo",
+    provence_verdon: "CRT Provence Verdon",
+    clemenceau: "CRT Clémenceau"
+  };
+
+  const CRT_LINKS = {
+    beausset: "/morienter/dispositifs#crt-beausset",
+    felix_pey: "/morienter/dispositifs#crt-felix-pey",
+    mar_vivo: "/morienter/dispositifs#crt-mar-vivo",
+    provence_verdon: "/morienter/dispositifs#crt-provence-verdon",
+    clemenceau: "/morienter/dispositifs#crt-clemenceau"
+  };
+
+  const EHPAD_LINK = "/morienter/structures#ehpad";
+
+  if (mad === "renforce"){
+    extra.innerHTML = `
+      <div class="encadre-info">
+        <p><strong>Maintien à domicile renforcé :</strong> après évaluation, un dispositif de type
+        <strong>${CRT_LABELS[crt] || "CRT"}</strong> pourra être mobilisé.</p>
+        <a class="form-button" href="${CRT_LINKS[crt] || "/morienter/dispositifs"}">Consulter la carte mentale CRT</a>
+      </div>
+    `;
+  }
+
+  if (mad === "impossible"){
+    extra.innerHTML = `
+      <div class="encadre-info">
+        <p><strong>Maintien à domicile impossible :</strong> une orientation vers une
+        <strong>structure d’hébergement (EHPAD)</strong> pourra être étudiée avec les partenaires.</p>
+        <a class="form-button" href="${EHPAD_LINK}">Accéder aux ressources EHPAD</a>
+      </div>
+    `;
+  }
+})();
+</script>
+
+
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - DAC VAR OUEST</p>
+  </footer>
+</body>
+</html>
+

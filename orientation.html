@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Orientation – Maintien à domicile</title>
+
+  <link rel="stylesheet" href="static/style.css"/>
+
+  <style>
+    .page-orientation .btn{
+      background:#76c6dd;
+      border:3px solid #5fb0cc;
+      color:#fff;
+      cursor:pointer;
+      border-radius:40px;
+      padding:14px 22px;
+      font-size:18px;
+    }
+    .page-orientation .btn:hover{ filter:brightness(0.95); }
+
+    .fiche-contact{
+      margin-top:16px;
+      padding:18px;
+      border-radius:18px;
+      background:#ffffffdd;
+      box-shadow:0 6px 16px rgba(0,0,0,0.08);
+    }
+    .fiche-contact h3{
+      text-align:center;
+      margin:0 0 12px 0;
+      font-size:20px;
+    }
+    .fiche-contact p{
+      text-align:center;
+      margin:6px 0;
+    }
+    .fiche-actions{
+      display:flex;
+      justify-content:center;
+      gap:12px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+    .fiche-actions a{ text-decoration:none; }
+  </style>
+</head>
+
+<body class="page-orientation">
+
+<header>
+  <h1>Formulaire d’aide à l’orientation pour le maintien à domicile</h1>
+</header>
+
+<main>
+
+  <div class="description">
+    Commune sélectionnée : <strong id="communeLabel"></strong>
+  </div>
+
+  <!-- Q1 -->
+  <div id="blocMad">
+    <div class="question">Quelle est la situation / le souhait dans la situation actuelle ?</div>
+    <div class="options">
+      <button class="btn" data-mad="simple">Maintien à domicile possible</button>
+      <button class="btn" data-mad="renforce">Maintien à domicile renforcé</button>
+      <button class="btn" data-mad="impossible">Maintien à domicile impossible (entrée en établissement)</button>
+    </div>
+  </div>
+
+  <!-- Q2 APA : uniquement si maintien simple -->
+  <div id="blocApa" style="display:none;">
+    <div class="question">La personne est-elle bénéficiaire de l’APA ?</div>
+    <div class="options">
+      <button class="btn" data-apa="oui">Oui</button>
+      <button class="btn" data-apa="non">Non</button>
+      <button class="btn" data-apa="nsp">Je ne sais pas</button>
+    </div>
+  </div>
+
+  <!-- Toulon : info canton (facultatif) -->
+  <div id="blocToulonCanton" class="encadre-info" style="display:none;">
+    <p style="text-align:center;margin-top:0;">
+      <strong>Toulon</strong> : pour orienter vers le CRT Clémenceau, la personne est-elle située sur les
+      <strong>cantons 4, 5, 6, 7, 8 ou 9</strong> ?
+    </p>
+    <div class="options">
+      <button class="btn" id="toulonOui">Oui</button>
+      <button class="btn" id="toulonNon">Non / Je ne sais pas</button>
+    </div>
+  </div>
+
+  <!-- Résumé + fiche contact -->
+  <div id="resume" class="encadre-info" style="display:none;"></div>
+
+  <!-- Actions : seulement changer de commune -->
+  <div class="options" id="actions" style="display:none;">
+    <a class="btn" href="index.html" style="text-decoration:none;">Changer de commune</a>
+  </div>
+
+</main>
+
+<footer>
+  <p>&copy; 2025 – DAC Var Ouest</p>
+</footer>
+
+<script>
+/* =========================================================
+   COMMUNES (TON dictionnaire complet)
+   ========================================================= */
+const COMMUNES = {
+  // Provence Verte – CLIC Provence Verte
+  "Bras":"clic_provenceverte","Brignoles":"clic_provenceverte","Camps-la-source":"clic_provenceverte",
+  "Carces":"clic_provenceverte","Chateauvert":"clic_provenceverte","Correns":"clic_provenceverte",
+  "Cotignac":"clic_provenceverte","Entrecasteaux":"clic_provenceverte","Forcalqueiret":"clic_provenceverte",
+  "Gareoult":"clic_provenceverte","La Celle":"clic_provenceverte","La Roquebrussanne":"clic_provenceverte",
+  "Le Val":"clic_provenceverte","Mazaugues":"clic_provenceverte","Meounes-les-Montrieux":"clic_provenceverte",
+  "Montfort-sur-Argens":"clic_provenceverte","Nans-les-Pins":"clic_provenceverte","Neoules":"clic_provenceverte",
+  "Ollieres":"clic_provenceverte","Plan-d'Aups-Sainte-Baume":"clic_provenceverte","Pourcieux":"clic_provenceverte",
+  "Pourrieres":"clic_provenceverte","Rocbaron":"clic_provenceverte","Rougiers":"clic_provenceverte",
+  "Sainte-Anastasie-sur-Issole":"clic_provenceverte","Saint-Maximin-la-Sainte-Baume":"clic_provenceverte",
+  "Tourves":"clic_provenceverte","Vins-sur-Caramy":"clic_provenceverte",
+
+  // Provence Verte – DAC Ouest
+  "Artigues":"dac_ouest","Barjols":"dac_ouest","Besse":"dac_ouest","Brue-Auriac":"dac_ouest","Cabasse":"dac_ouest",
+  "Esparron":"dac_ouest","Flassans":"dac_ouest","Fox-Amphoux":"dac_ouest","Ginasservis":"dac_ouest",
+  "La-Verdiere":"dac_ouest","Montmeyan":"dac_ouest","Ponteves":"dac_ouest","Rians":"dac_ouest",
+  "Saint-Julien":"dac_ouest","Saint-Martin":"dac_ouest","Saint-Zacharie":"dac_ouest","Seillons":"dac_ouest",
+  "Sillans":"dac_ouest","Tavernes":"dac_ouest","Varages":"dac_ouest","Vinon-sur-Verdon":"dac_ouest",
+
+  // Provence Verte – DAC Est
+  "Le Cannet des Maures":"dac_est","Les Mayons":"dac_est","Le Luc":"dac_est","Le Thoronet":"dac_est",
+  "Lorgues":"dac_est","Saint Antonin du Var":"dac_est","Salernes":"dac_est","Sillans la Cascade":"dac_est",
+  "Vidauban":"dac_est",
+
+  // Aire toulonnaise – CLIC Hadage
+  "Hyères":"clic_hadage","Carqueiranne":"clic_hadage","La Londe-les-Maures":"clic_hadage","Bormes-les-Mimosas":"clic_hadage",
+  "Le Rayol-Canadel-sur-Mer":"clic_hadage","Cavalaire-sur-Mer":"clic_hadage","Collobrières":"clic_hadage","Pierrefeu-du-Var":"clic_hadage",
+
+  // CLIC Vallée du Gapeau
+  "La Crau":"clic_gapeau","Belgentier":"clic_gapeau","La Farlède":"clic_gapeau",
+  "Solliès-Pont":"clic_gapeau","Solliès-Toucas":"clic_gapeau","Solliès-Ville":"clic_gapeau",
+
+  // CLIC du Coudon
+  "La Valette-du-Var":"clic_coudon","La Garde":"clic_coudon","Le Pradet":"clic_coudon","Le Revest-les-Eaux":"clic_coudon",
+
+  // CLIC Toulon
+  "Toulon":"clic_toulon",
+
+  // CLIC La Seyne
+  "La Seyne-sur-Mer":"clic_laseyne",
+
+  // Aire toulonnaise – DAC Ouest
+  "Cuers":"dac_ouest","Le Lavandou":"dac_ouest","Saint-Mandrier-sur-Mer":"dac_ouest","Six-Fours-les-Plages":"dac_ouest",
+  "Ollioules":"dac_ouest","Sanary-sur-Mer":"dac_ouest","Bandol":"dac_ouest","Saint-Cyr-sur-Mer":"dac_ouest",
+  "Le Castellet":"dac_ouest","Le Beausset":"dac_ouest","Evenos":"dac_ouest","Signes":"dac_ouest","Riboux":"dac_ouest",
+  "La Cadière-d'Azur":"dac_ouest","Puget-Ville":"dac_ouest","Carnoules":"dac_ouest","Pignans":"dac_ouest","Gonfaron":"dac_ouest"
+};
+
+/* =========================================================
+   CONTACTS (fiche affichée dans le résumé)
+   ========================================================= */
+const CONTACTS = {
+  // DAC
+  dac_ouest:{
+    nom:"DAC Var Ouest",
+    tel:["04 94 35 32 01"],
+    email:"contact@dac-varouest.fr",
+    flyer:"file/Flyer-DACVarOuest.pdf"
+  },
+  dac_est:{
+    nom:"DAC Var Est",
+    tel:["04 94 47 02 02"],
+    email:"contact@dac-varest.fr"
+  },
+
+  // CLIC (infos “à jour” issues de tes pages)
+  clic_provenceverte:{
+    nom:"CLIC Provence Verte",
+    tel:["04 94 04 00 38"],
+    email:"clic@caprovenceverte.fr",
+    flyer:"file/Flyer-ProvenceVerte.pdf"
+  },
+  clic_hadage:{
+    nom:"CLIC Hadage",
+    tel:["04 22 59 04 00"],
+    email:"secretariat.hadage@fondationcos.org",
+    flyer:"file/Flyer-Hadage.pdf"
+  },
+  clic_gapeau:{
+    nom:"CLIC Vallée du Gapeau",
+    tel:["04 94 33 10 62"],
+    email:"social@ccvg.fr"
+  },
+  clic_coudon:{
+    nom:"CLIC du Coudon",
+    tel:["04 22 44 84 73"],
+    email:"clicducoudon@neuf.fr",
+    flyer:"file/Flyer-Coudon.pdf"
+  },
+  clic_toulon:{
+    nom:"CLIC Toulon",
+    tel:["04 94 24 65 25"],
+    email:"clic@ccas-toulon.fr",
+    flyer:"file/Flyer-Toulon.pdf"
+  },
+  clic_laseyne:{
+    nom:"CLIC La Seyne",
+    tel:["04 94 06 97 04"],
+    email:"clic@la-seyne.fr",
+    flyer:"file/Flyer-LaSeyne.pdf"
+  },
+
+  // CRT + flyers
+  crt_beausset:{
+    nom:"CRT du Beausset",
+    tel:["04 94 98 55 00","06 08 46 20 32"],
+    email:"crt.lebeausset@gmail.com",
+    flyer:"file/Flyer-CRT-LeBeausset.pdf"
+  },
+  crt_felix_pey:{
+    nom:"CRT Félix Pey",
+    tel:["06 25 92 12 83"],
+    email:"crt.felixpey@gmail.com",
+    flyer:"file/Flyer-CRT-FelixPey.pdf"
+  },
+  crt_mar_vivo:{
+    nom:"CRT Mar Vivo",
+    tel:["06 84 99 32 49"],
+    email:"accueil.marvivo@lna-sante.com",
+    flyer:"file/Flyer-CRT-MarVivo.pdf"
+  },
+  crt_provence_verdon:{
+    nom:"CRT Provence Verdon",
+    tel:["04 94 80 33 54","06 77 87 72 74"],
+    email:"isabellekeil.pro@gmail.com",
+    flyer:"file/Flyer-CRT-ProvenceVerdon.pdf"
+  },
+  crt_clemenceau:{
+    nom:"CRT Clémenceau",
+    tel:["06 83 38 39 39"],
+    email:"crt.clemenceau@ch-toulon.fr",
+    flyer:"file/Flyer-CRT-Clemenceau.pdf"
+  }
+};
+
+/* =========================================================
+   CRT : territoires (ta liste)
+   ========================================================= */
+const CRT_ZONES = {
+  beausset: new Set([
+    "Le Beausset","La Cadière-d'Azur","Saint-Cyr-sur-Mer","Evenos","Le Castellet","Ollioules","Signes","Riboux"
+  ]),
+  felix_pey: new Set([
+    "Cuers","Puget-Ville","Pierrefeu-du-Var","La Crau","Solliès-Pont","Solliès-Toucas","Solliès-Ville","Belgentier","La Farlède"
+  ]),
+  mar_vivo: new Set([
+    "La Seyne-sur-Mer","Six-Fours-les-Plages","Saint-Mandrier-sur-Mer","Sanary-sur-Mer","Toulon","Bandol"
+  ]),
+  provence_verdon: new Set([
+    "Vinon-sur-Verdon","Saint-Julien","Montmeyan","La Verdière","Fox-Amphoux","Tavernes",
+    "Artigues","Ginasservis","Barjols","Brue-Auriac","Seillons-Source-d'Argens","Saint-Martin",
+    "Esparron","Rians","Ponteves","Pontevès","Varages"
+  ]),
+  clemenceau: new Set([
+    "La Garde","Toulon"
+  ])
+};
+
+function getCRTKey(comm){
+  for(const [key,set] of Object.entries(CRT_ZONES)){
+    if(set.has(comm)) return key;
+  }
+  return null;
+}
+
+/* =========================================================
+   Utilitaires
+   ========================================================= */
+function isClic(t){ return String(t).startsWith("clic_"); }
+function dacByCommuneType(t){ return (t === "dac_est") ? "dac_est" : "dac_ouest"; }
+function ehpadUrl(comm){ return `ehpad.html?commune=${encodeURIComponent(comm)}`; }
+
+/* =========================================================
+   Lecture commune & type
+   ========================================================= */
+const params = new URLSearchParams(window.location.search);
+const commune = params.get("commune") || "";
+document.getElementById("communeLabel").textContent = commune || "—";
+
+const typeCommune = COMMUNES[commune] || "dac_ouest";
+
+/* =========================================================
+   State
+   ========================================================= */
+let mad = null;     // simple | renforce | impossible
+let apa = null;     // oui | non | nsp
+let toulon49 = null; // true/false (si tu veux gérer Clémenceau à la question)
+
+/* =========================================================
+   Détermination finale selon tes 4 règles
+   finalType = clé dans CONTACTS (dac_ouest, clic_xxx, crt_xxx) ou "ehpad"
+   ========================================================= */
+function computeFinalType(){
+  // 4) Maintien impossible => EHPAD
+  if(mad === "impossible"){
+    return "ehpad";
+  }
+
+  // 3) Maintien renforcé => CRT si identifié sinon DAC Ouest
+  if(mad === "renforce"){
+    if(commune === "Toulon"){
+      // option si tu veux préciser cantons : oui => clemenceau, sinon mar_vivo
+      const crt = (toulon49 === true) ? "clemenceau" : "mar_vivo";
+      return "crt_" + crt;
+    }
+    const crtKey = getCRTKey(commune);
+    if(crtKey) return "crt_" + crtKey;
+    return "dac_ouest";
+  }
+
+  // 1 & 2) Maintien simple
+  if(mad === "simple"){
+    // 1) APA oui ou nsp => DAC Ouest
+    if(apa === "oui" || apa === "nsp"){
+      return "dac_ouest";
+    }
+
+    // 2) APA non => CLIC si existant, sinon DAC Ouest/Est selon commune
+    if(apa === "non"){
+      if(isClic(typeCommune)){
+        return typeCommune; // clic_xxx
+      }
+      const dacType = dacByCommuneType(typeCommune);
+      return dacType; // dac_est / dac_ouest
+    }
+  }
+
+  return "dac_ouest";
+}
+
+/* =========================================================
+   Rendu fiche contact
+   ========================================================= */
+function renderFicheContact(typeId){
+  if(typeId === "ehpad"){
+    return `
+      <div class="fiche-contact">
+        <h3>EHPAD – ${commune}</h3>
+        <p>Liste des EHPAD à afficher ici (à brancher avec ta base).</p>
+        <div class="fiche-actions">
+          <a class="btn" href="${ehpadUrl(commune)}" style="text-decoration:none;">Voir les EHPAD</a>
+        </div>
+      </div>
+    `;
+  }
+
+  const c = CONTACTS[typeId];
+  if(!c){
+    return `
+      <div class="fiche-contact">
+        <h3>Coordonnées</h3>
+        <p><em>Fiche contact non disponible.</em></p>
+      </div>
+    `;
+  }
+
+  const tels = (c.tel || []).map(t => `<p><strong>Téléphone :</strong> ${t}</p>`).join("");
+  const email = c.email ? `<p><strong>Email :</strong> ${c.email}</p>` : "";
+
+  const actions = [];
+  if(c.flyer){
+    actions.push(`<a class="btn" href="${c.flyer}" download>Télécharger le flyer</a>`);
+  }
+
+  return `
+    <div class="fiche-contact">
+      <h3>${c.nom}</h3>
+      ${tels}
+      ${email}
+      ${actions.length ? `<div class="fiche-actions">${actions.join("")}</div>` : ""}
+    </div>
+  `;
+}
+
+/* =========================================================
+   Affichage résumé
+   ========================================================= */
+function showSummary(){
+  const finalType = computeFinalType();
+
+  const resumeEl = document.getElementById("resume");
+  const actionsEl = document.getElementById("actions");
+
+  const madLabel =
+    mad === "simple" ? "Maintien à domicile possible" :
+    mad === "renforce" ? "Maintien à domicile renforcé" :
+    "Maintien à domicile impossible";
+
+  const apaLabel =
+    apa === "oui" ? "Oui" :
+    apa === "non" ? "Non" :
+    apa === "nsp" ? "Je ne sais pas" :
+    "";
+
+  let html = `<p style="text-align:center;"><strong>Résumé de l’orientation</strong></p>`;
+  html += `<p style="text-align:center;">Commune : <strong>${commune || "—"}</strong></p>`;
+  html += `<p style="text-align:center;">Situation : <strong>${madLabel}</strong></p>`;
+  if(mad === "simple"){
+    html += `<p style="text-align:center;">APA : <strong>${apaLabel}</strong></p>`;
+  }
+
+  html += renderFicheContact(finalType);
+
+  resumeEl.innerHTML = html;
+  resumeEl.style.display = "block";
+  actionsEl.style.display = "flex";
+}
+
+/* =========================================================
+   Events
+   ========================================================= */
+document.querySelectorAll("[data-mad]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    mad = btn.dataset.mad;
+    apa = null;
+    toulon49 = null;
+
+    document.getElementById("blocApa").style.display = "none";
+    document.getElementById("blocToulonCanton").style.display = "none";
+
+    if(mad === "simple"){
+      document.getElementById("blocApa").style.display = "block";
+      return;
+    }
+
+    if(mad === "renforce"){
+      if(commune === "Toulon"){
+        document.getElementById("blocToulonCanton").style.display = "block";
+        return;
+      }
+      showSummary();
+      return;
+    }
+
+    if(mad === "impossible"){
+      showSummary();
+    }
+  });
+});
+
+document.querySelectorAll("[data-apa]").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    apa = btn.dataset.apa;
+    showSummary();
+  });
+});
+
+document.getElementById("toulonOui").addEventListener("click", ()=>{
+  toulon49 = true;
+  showSummary();
+});
+document.getElementById("toulonNon").addEventListener("click", ()=>{
+  toulon49 = false;
+  showSummary();
+});
+</script>
+
+</body>
+</html>

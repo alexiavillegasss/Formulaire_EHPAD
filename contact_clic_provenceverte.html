@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact CLIC Provence Verte</title>
+  <link rel="stylesheet" href="static/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>Contacter le CLIC Provence Verte</h1>
+  </header>
+
+  
+<div class="encadre-info">
+  <p>
+    Conformément à la convention entre le service social APA et le DAC Var Ouest, et après application des logigrammes d’articulation, le DAC orientera la situation du patient au service social APA en cas de problématique sociale.
+  </p>
+</div>
+
+  <main>
+    <div class="contact-box">
+      <div class="header-box">Coordonnées du CLIC</div>
+
+      <div class="logo-container">
+        <img src="static/logoProvenceVerte.png" alt="Logo CLIC" class="clic-logo">
+      </div>
+
+      <div class="contact-details">
+        <p>Téléphone : 04 94 04 00 38</p>
+        <p>Email : clic@caprovenceverte.fr</p>
+      </div>
+
+      <a href="file/formulaireCLICProvenceVerte.docx" download class="form-button">
+        Télécharger la fiche d’orientation du CLIC Provence Verte
+      </a>
+    </div>
+
+    <div id="madExtra"></div>
+
+<div id="madExtra"></div>
+
+<script>
+(function(){
+  const p = new URLSearchParams(location.search);
+  const mad = p.get("mad");  // simple | renforce | impossible
+  const crt = p.get("crt");  // beausset | felix_pey | mar_vivo | provence_verdon | clemenceau
+  const extra = document.getElementById("madExtra");
+  if (!extra || !mad) return;
+
+  const CRT_LABELS = {
+    beausset: "CRT du Beausset",
+    felix_pey: "CRT Félix Pey",
+    mar_vivo: "CRT Mar Vivo",
+    provence_verdon: "CRT Provence Verdon",
+    clemenceau: "CRT Clémenceau"
+  };
+
+  const CRT_LINKS = {
+    beausset: "/morienter/dispositifs#crt-beausset",
+    felix_pey: "/morienter/dispositifs#crt-felix-pey",
+    mar_vivo: "/morienter/dispositifs#crt-mar-vivo",
+    provence_verdon: "/morienter/dispositifs#crt-provence-verdon",
+    clemenceau: "/morienter/dispositifs#crt-clemenceau"
+  };
+
+  const EHPAD_LINK = "/morienter/structures#ehpad";
+
+  if (mad === "renforce"){
+    extra.innerHTML = `
+      <div class="encadre-info">
+        <p><strong>Maintien à domicile renforcé :</strong> après évaluation, un dispositif de type
+        <strong>${CRT_LABELS[crt] || "CRT"}</strong> pourra être mobilisé.</p>
+        <a class="form-button" href="${CRT_LINKS[crt] || "/morienter/dispositifs"}">Consulter la carte mentale CRT</a>
+      </div>
+    `;
+  }
+
+  if (mad === "impossible"){
+    extra.innerHTML = `
+      <div class="encadre-info">
+        <p><strong>Maintien à domicile impossible :</strong> une orientation vers une
+        <strong>structure d’hébergement (EHPAD)</strong> pourra être étudiée avec les partenaires.</p>
+        <a class="form-button" href="${EHPAD_LINK}">Accéder aux ressources EHPAD</a>
+      </div>
+    `;
+  }
+})();
+</script>
+
+
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - DAC VAR OUEST</p>
+  </footer>
+</body>
+</html>

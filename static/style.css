@@ -1,0 +1,729 @@
+/* =========================================================
+   STYLE.CSS – DAC VAR OUEST
+   Version finale – sans dégradé – layout resserré
+   Palette officielle :
+   #3766ae (bleu foncé)
+   #73bed7 (bleu clair)
+   #ea5f45 (corail)
+   #f8b52f (jaune)
+   ========================================================= */
+
+:root{
+  --blue: #3766ae;
+  --sky: #73bed7;
+  --coral: #ea5f45;
+  --yellow: #f8b52f;
+
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --text: #1c2b4a;
+
+  --shadow-sm: 0 6px 14px rgba(0,0,0,0.10);
+  --shadow-md: 0 12px 26px rgba(0,0,0,0.14);
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+}
+
+  /* --- Animation et taille de la flèche du bouton --- */
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.3s;
+    }
+
+  .arrow-icon {
+    font-size: 22px; /* flèche plus grande */
+    line-height: 1;
+    transition: transform 0.3s ease;
+    }
+
+  .arrow-icon.open {
+    transform: rotate(180deg); /* flèche vers le haut */
+    }
+
+/* =========================
+   Base + footer bas de page
+   ========================= */
+
+html, body{
+  height: 100%;
+}
+
+body{
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+
+  display: flex;
+  flex-direction: column;
+}
+
+main{
+  flex: 1;
+  width: 88%;
+  max-width: 780px;   /* layout resserré */
+  margin: 20px auto;
+}
+
+footer{
+  background: var(--blue);
+  color: #fff;
+  text-align: center;
+  padding: 14px;
+}
+
+footer p{
+  margin: 0;
+}
+
+/* =========================
+   Headers
+   ========================= */
+
+header{
+  background: var(--blue);
+  color: #fff;
+  padding: 22px 18px;
+  text-align: center;
+}
+
+header h1{
+  margin: 0;
+  font-family: 'Oswald', Arial, sans-serif;
+  font-weight: 500;
+  font-size: 30px;
+}
+
+.header-simple{
+  background: var(--blue);
+  color: #fff;
+  padding: 52px 18px;
+  text-align: center;
+}
+
+.header-simple h1{
+  margin: 0;
+  font-family: 'Oswald', Arial, sans-serif;
+  font-size: 34px;
+  font-weight: 500;
+}
+
+@media (max-width: 520px){
+  header h1{ font-size: 24px; }
+  .header-simple h1{ font-size: 26px; }
+}
+
+/* =========================
+   Index – texte + question
+   ========================= */
+
+.description{
+  background: var(--surface);
+  border: 2px solid var(--sky);
+  border-left-width: 10px;
+  border-radius: var(--r-md);
+
+  padding: 14px 18px;
+  margin: 18px auto 10px;
+
+  max-width: 650px;
+  text-align: center;
+  font-size: 18px;
+  line-height: 1.45;
+
+  box-shadow: var(--shadow-sm);
+}
+
+.question{
+  text-align: center;
+  margin-top: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+/* =========================
+   Boutons APA
+   ========================= */
+
+.options{
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+
+  padding: 14px 28px;
+  min-width: 200px;
+
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+
+  background: var(--sky);
+  color: #ffffff;
+  border: 3px solid #5fb0cc;
+
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.btn:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:focus{
+  outline: 4px solid var(--yellow);
+  outline-offset: 4px;
+}
+
+/* =========================
+   Ressources territoriales
+   ========================= */
+
+.ressources-container{
+  background: var(--surface);
+  border: 2px solid var(--blue);
+  border-radius: var(--r-lg);
+
+  padding: 20px 20px;
+  margin: 32px auto 0;
+
+  max-width: 780px;
+  box-shadow: var(--shadow-md);
+}
+
+.ressources-title{
+  text-align: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--blue);
+  margin-bottom: 18px;
+}
+
+.ressources-title::after{
+  content:"";
+  display:block;
+  width: 60px;
+  height: 4px;
+  background: var(--coral);
+  margin: 10px auto 0;
+  border-radius: 4px;
+}
+
+.ressources-actions{
+  display: grid;
+  gap: 14px;
+}
+
+/* =========================
+   Accordéons
+   ========================= */
+
+.toggle-btn{
+  width: 100%;
+  max-width: 700px;
+  margin: 0 auto;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  background: var(--blue);
+  color: #fff;
+
+  border: none;
+  border-radius: var(--r-md);
+  padding: 16px 18px;
+
+  font-size: 17px;
+  font-weight: 700;
+
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+
+.toggle-btn:hover{
+  box-shadow: var(--shadow-md);
+}
+
+.arrow-icon{
+  font-size: 20px;
+  transition: transform .25s ease;
+}
+
+.arrow-icon.open{
+  transform: rotate(180deg);
+}
+
+.collapsible{
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .25s ease;
+}
+
+.collapsible.open{
+  max-height: 3000px;
+}
+
+.carte-img{
+  display: block;
+  margin: 14px auto 0;
+}
+
+/* =========================
+   Communes – liste propre
+   ========================= */
+
+#searchBar{
+  width: 100%;
+  max-width: 650px;
+  margin: 14px auto 20px;
+  display: block;
+
+  padding: 14px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--sky);
+  font-size: 16px;
+}
+
+/* =====================================
+   COMMUNES – BASE + 4 COLONNES (STABLE)
+   ===================================== */
+
+#communeList{
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+/* responsive */
+@media (max-width: 1200px){
+  #communeList{ grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 900px){
+  #communeList{ grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 520px){
+  #communeList{ grid-template-columns: 1fr; }
+}
+
+/* chaque carte */
+#communeList li{
+  margin: 0;
+}
+
+#communeList a{
+  display: block;
+  padding: 16px 18px;
+
+  background: #ffffff;
+  border-radius: 16px;
+
+  text-decoration: none;
+  color: #3766ae;
+  font-weight: 600;
+
+  box-shadow: 0 6px 14px rgba(0,0,0,0.10);
+  border-left: 6px solid #3766ae;
+
+  min-height: 76px;
+}
+
+/* nom */
+.commune-name{
+  display: block;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #3766ae;
+}
+
+/* badge */
+.dispositif-label{
+  display: inline-block;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  padding: 6px 12px;
+  border-radius: 999px;
+
+  background: #73bed7;
+  color: #ffffff;
+}
+
+/* couleurs spécifiques */
+.dispositif-label.clic_provenceverte{ background:#73d778; color:#ffffff; }
+.dispositif-label.clic_gapeau{ background:#f8b52f; color:#ffffff; }
+.dispositif-label.clic_coudon{ background:#ea5f45; color:#ffffff; }
+.dispositif-label.clic_hadage{ background:#ff9bf7; color:#ffffff; }
+.dispositif-label.clic_toulon{ background:#f88629; color:#ffffff; }
+.dispositif-label.clic_laseyne{ background:#4b3fbf; color:#ffffff; }
+
+/* DAC */
+.dispositif-label.dac_est{
+  background: #10b9c5;      /* bleu clair DAC */
+  color: #ffffff;
+}
+
+.dispositif-label.dac_ouest{
+  background: #78a8f1;      /* bleu foncé DAC */
+  color: #ffffff;
+}
+
+
+/* =========================
+   Pages contact
+   ========================= */
+
+.encadre-info{
+  background: #fff6db;
+  border: 2px solid var(--yellow);
+  border-left-width: 10px;
+  border-radius: var(--r-md);
+
+  padding: 14px 16px;
+  margin: 18px auto;
+
+  max-width: 650px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.contact-box{
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 18px;
+  max-width: 520px;
+  margin: 0 auto;
+
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.header-box{
+  background: var(--sky);
+  color: #083044;
+  font-weight: 800;
+  padding: 14px;
+  border-radius: var(--r-lg);
+  margin-bottom: 14px;
+}
+
+.logo-container img{
+  max-width: 140px;
+  margin: 10px auto;
+}
+
+.contact-details{
+  background: #eef6ff;
+  border-radius: var(--r-md);
+  padding: 12px;
+  margin: 14px auto;
+}
+
+.form-button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 14px 18px;
+  margin-top: 14px;
+
+  border-radius: 999px;
+  font-weight: 800;
+  text-decoration: none;
+
+  background: var(--sky);
+  color: #fff;
+  border: 3px solid #5fb0cc;
+
+  box-shadow: var(--shadow-sm);
+}
+
+.form-button.contact-dac{
+  background: var(--blue);
+  border-color: #2f5799;
+}
+
+/* Titre sélection commune */
+.section-title,
+h2{
+  color: #3766ae; /* bleu DAC Var Ouest */
+}
+
+
+.flyers-list{
+  display: flex;
+  justify-content: center;
+  padding: 14px 0 6px;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.btn-download{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 420px;
+  margin: 0 auto; 
+
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 800;
+
+  padding: 12px 18px;
+  border-radius: 999px;
+
+  background: #ffffff;
+  color: var(--blue);
+
+  border: 2px solid rgba(55, 102, 174, 0.35);
+  box-shadow: var(--shadow-sm);
+
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease, background .15s ease;
+}
+
+.btn-download::before{
+  content: "PDF";
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .6px;
+
+  padding: 6px 10px;
+  border-radius: 999px;
+
+  background: var(--coral);
+  color: #fff;
+}
+
+/* hover */
+.btn-download:hover{
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(55, 102, 174, 0.65);
+  background: #f7fbff;
+}
+
+
+/* =========================================================
+   ORIENTATION – harmonisation avec la page Communes
+   ========================================================= */
+
+.page-orientation main{
+  max-width: 780px; /* identique au layout resserré */
+}
+
+/* “Carte” centrale comme les blocs de la page commune */
+.page-orientation main{
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  padding: 26px 22px;
+  box-shadow: var(--shadow-md);
+}
+
+/* Description : un peu plus “premium” */
+.page-orientation .description{
+  margin-top: 6px;
+}
+
+/* Regroupe visuellement chaque question */
+.page-orientation #blocApa,
+.page-orientation #blocMad{
+  margin-top: 18px;
+  padding-top: 10px;
+}
+
+/* Titres des questions légèrement plus présents */
+.page-orientation .question{
+  font-size: 22px;
+  margin-top: 18px;
+}
+
+/* Boutons : plus homogènes + responsive */
+.page-orientation .btn{
+  min-width: 220px;
+}
+
+@media (max-width: 560px){
+  .page-orientation .btn{
+    min-width: 100%;
+  }
+}
+
+/* ORIENTATION : tous les boutons en bleu clair DAC */
+.page-orientation .btn{
+  background: #76c6dd;      /* ton bleu clair */
+  border: 2px solid #5fb0cc;
+  color: #ffffff;
+}
+
+.page-orientation .btn:hover{
+  filter: brightness(0.95);
+}
+
+/* Résumé : plus lisible */
+.page-orientation #resume{
+  margin-top: 22px;
+}
+
+.page-orientation #resume p{
+  margin: 10px 0;
+}
+
+/* Zone actions : alignement plus joli */
+.page-orientation #actions{
+  margin-top: 16px;
+  gap: 14px;
+  justify-content: center;
+}
+
+
+/* =========================
+   PAGE EHPAD
+   ========================= */
+
+.page-ehpad .btn{
+  background:#76c6dd;
+  border:3px solid #5fb0cc;
+  color:#fff;
+  cursor:pointer;
+  border-radius:40px;
+  padding:12px 18px;
+  font-size:16px;
+  text-decoration:none;
+  display:inline-block;
+}
+
+.page-ehpad .btn:hover{
+  filter:brightness(0.95);
+}
+
+.page-ehpad .toolbar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  margin:14px 0 18px 0;
+}
+
+.page-ehpad .search{
+  width:min(680px, 92vw);
+  padding:12px 14px;
+  border-radius:14px;
+  border:1px solid rgba(0,0,0,0.15);
+  font-size:16px;
+  outline:none;
+}
+
+.page-ehpad .cards{
+  display:grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap:14px;
+  margin-top:14px;
+}
+
+.page-ehpad .card{
+  background: rgba(255,255,255,0.85);
+  border:1px solid rgba(0,0,0,0.06);
+  border-radius:16px;
+  padding:14px;
+  box-shadow:0 6px 16px rgba(0,0,0,0.06);
+}
+
+.page-ehpad .card h3{
+  margin:0 0 8px 0;
+  font-size:18px;
+}
+
+.page-ehpad .muted{
+  opacity:0.75;
+  margin:0;
+  font-size:14px;
+}
+
+.page-ehpad .badge{
+  display:inline-block;
+  padding:6px 10px;
+  border-radius:999px;
+  background: rgba(118,198,221,0.20);
+  border:1px solid rgba(95,176,204,0.35);
+  font-size:13px;
+  margin-top:10px;
+}
+
+.page-ehpad .empty{
+  text-align:center;
+  margin-top:18px;
+  opacity:0.8;
+}
+
+.legend-mini{
+  margin-top: 10px;
+  font-size: 0.9rem;
+  color: rgba(0,0,0,.58);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.legend-mini b{
+  color: rgba(0,0,0,.72);
+  font-weight: 700;
+}
+
+.legend-mini .dot{
+  color: rgba(0,0,0,.25);
+}
+
+/* Ligne filtres + reset */
+.filters-row{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* Bouton réinitialiser discret */
+.btn-reset{
+  background: transparent;
+  border: 1px solid rgba(0,0,0,0.25);
+  color: rgba(0,0,0,0.65);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all .15s ease;
+}
+
+.btn-reset:hover{
+  background: rgba(0,0,0,0.05);
+}

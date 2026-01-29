@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EHPAD – Liste</title>
+  <link rel="stylesheet" href="static/style.css"/>
+</head>
+
+<body class="page-ehpad">
+
+<header>
+  <h1>Liste des EHPAD</h1>
+</header>
+
+<main>
+
+  <div class="description" style="text-align:center;">
+    Commune sélectionnée : <strong id="communeLabel">—</strong>
+  </div>
+
+  <div class="toolbar">
+    <input
+      id="q"
+      class="search"
+      type="search"
+      placeholder="Rechercher (nom, commune, type)…"
+    >
+  </div>
+
+  <!-- FILTRES TYPES -->
+  <div class="filters-row">
+  <div class="filters">
+    <label><input type="checkbox" class="typeFilter" value="AJ"> AJ</label>
+    <label><input type="checkbox" class="typeFilter" value="ASH"> ASH</label>
+    <label><input type="checkbox" class="typeFilter" value="HP"> HP</label>
+    <label><input type="checkbox" class="typeFilter" value="HT"> HT</label>
+    <label><input type="checkbox" class="typeFilter" value="HTU"> HTU</label>
+    <label><input type="checkbox" class="typeFilter" value="UVP"> UVP</label>
+  </div>
+
+  <button class="btn-reset" id="resetFilters" type="button">
+    Réinitialiser
+  </button>
+</div>
+
+
+    <div class="legend-mini">
+  <span><b>AJ</b> Accueil de Jour</span>
+  <span class="dot">•</span>
+  <span><b>ASH</b> Aides Sociales d'Hébergement</span>
+  <span class="dot">•</span>
+  <span><b>HP</b> Hébergement Permanent</span>
+  <span class="dot">•</span>
+  <span><b>HT</b> Hébergement Temporaire</span>
+  <span class="dot">•</span>
+  <span><b>HTU</b> Hébergement Temporaire d’Urgence</span>
+  <span class="dot">•</span>
+  <span><b>UVP</b> Unité de Vie Protégée</span>
+</div>
+
+
+
+    </div>
+  </div>
+
+  <!-- SECTION 1 : EHPAD DE LA COMMUNE -->
+  <div class="encadre-info" id="blocCommune" style="display:none;">
+    <p style="text-align:center;margin:0;">
+      <strong id="titreCommune">EHPAD de la commune</strong>
+    </p>
+  </div>
+  <div class="cards" id="listCommune"></div>
+  <div class="empty" id="emptyCommune" style="display:none;">Aucun EHPAD trouvé sur cette commune (avec ces filtres).</div>
+
+  <!-- SECTION 2 : AUTRES EHPAD -->
+  <div class="encadre-info" id="blocAutres" style="display:none; margin-top:14px;">
+    <p style="text-align:center;margin:0;">
+      <strong>Autres EHPAD du territoire</strong> (<span id="countAutres">0</span>)
+    </p>
+  </div>
+  <div class="cards" id="listAutres"></div>
+  <div class="empty" id="emptyAutres" style="display:none;">Aucun autre EHPAD trouvé (avec ces filtres).</div>
+
+  <!-- BOUTON EN BAS -->
+  <div class="options" style="margin-top:18px; justify-content:center;">
+    <a class="btn" href="index.html" style="text-decoration:none;">Changer de commune</a>
+  </div>
+
+</main>
+
+<footer>
+  <p>&copy; 2025 – DAC Var Ouest</p>
+</footer>
+
+<script>
+/* =========================
+   EHPADS (ta liste)
+   ========================= */
+const EHPADS = [
+  { commune:"Bandol", nom:"Aigue Marine" },
+
+  { commune:"La Garde", nom:"Clémenceau" },
+  { commune:"La Garde", nom:"Eden Roc" },
+  { commune:"La Garde", nom:"Mas des Sênes" },
+
+  { commune:"La Seyne-sur-Mer", nom:"Bellevue" },
+  { commune:"La Seyne-sur-Mer", nom:"L'Âge d'Or" },
+  { commune:"La Seyne-sur-Mer", nom:"L'Atrium (EMEIS)" },
+  { commune:"La Seyne-sur-Mer", nom:"Le Cap Sicié (Korian)" },
+  { commune:"La Seyne-sur-Mer", nom:"Les Jardins de Mar Vivo" },
+  { commune:"La Seyne-sur-Mer", nom:"Les Palmiers" },
+  { commune:"La Seyne-sur-Mer", nom:"Saint Honorat (EMEIS)" },
+  { commune:"La Seyne-sur-Mer", nom:"Toussaint Merle (CHITS)" },
+
+  { commune:"La Valette-du-Var", nom:"Les Jardins de Thalassa" },
+  { commune:"La Valette-du-Var", nom:"Les Oliviers (EMEIS)" },
+  { commune:"La Valette-du-Var", nom:"Les Tamaris" },
+  { commune:"La Valette-du-Var", nom:"Résidence Colonel Picot" },
+
+  { commune:"Le Beausset", nom:"Manon des Sources" },
+
+  { commune:"Le Pradet", nom:"Résidence Le Pardigaou (Colisée)" },
+
+  { commune:"Ollioules", nom:"Canto Maï" },
+  { commune:"Ollioules", nom:"L'Alexandra" },
+  { commune:"Ollioules", nom:"Lou Jas – Association La Pervenche" },
+  { commune:"Ollioules", nom:"Résidence Victoria (EMEIS)" },
+
+  { commune:"Saint-Cyr-sur-Mer", nom:"Les Alizés (EMEIS)" },
+  { commune:"Saint-Cyr-sur-Mer", nom:"MGEN de Saint-Cyr" },
+
+  { commune:"Saint-Mandrier-sur-Mer", nom:"Les Pins Bleus (Korian)" },
+
+  { commune:"Sanary-sur-Mer", nom:"Bastide du Baou" },
+  { commune:"Sanary-sur-Mer", nom:"La Pinède (Korian)" },
+  { commune:"Sanary-sur-Mer", nom:"Le Rosaire (Korian)" },
+  { commune:"Sanary-sur-Mer", nom:"Le Verger" },
+  { commune:"Sanary-sur-Mer", nom:"Résidence Palmera" },
+
+  { commune:"Signes", nom:"Les Amis des Aînés" },
+
+  { commune:"Six-Fours-les-Plages", nom:"La Rose de Noël" },
+  { commune:"Six-Fours-les-Plages", nom:"Les Charmettes" },
+  { commune:"Six-Fours-les-Plages", nom:"Les Jardins de Provence" },
+
+  { commune:"Toulon", nom:"Bastide Bonnetières" },
+  { commune:"Toulon", nom:"Jeanne Marguerite" },
+  { commune:"Toulon", nom:"La Colline de Sainte Musse (Le Cosor)" },
+  { commune:"Toulon", nom:"La Maison des Oliviers de Jeanne" },
+  { commune:"Toulon", nom:"La Marquisanne 1" },
+  { commune:"Toulon", nom:"La Marquisanne 2" },
+  { commune:"Toulon", nom:"La Minorque" },
+  { commune:"Toulon", nom:"La Rose des Vents" },
+  { commune:"Toulon", nom:"Le Saphir" },
+  { commune:"Toulon", nom:"Les Amandiers de La Ressence" },
+  { commune:"Toulon", nom:"Les Jardins du Revest" },
+  { commune:"Toulon", nom:"Les Pléiades" },
+  { commune:"Toulon", nom:"Notre Dame de la Paix" },
+  { commune:"Toulon", nom:"Renaissance Mayol" },
+  { commune:"Toulon", nom:"Résidence L'Amirauté" },
+  { commune:"Toulon", nom:"Saint François du Las (Korian)" },
+  { commune:"Toulon", nom:"Saint Maur" },
+  { commune:"Toulon", nom:"Sainte Catherine Labouré" },
+
+  { commune:"Bormes-les-Mimosas", nom:"Olive & Germain Braquehais" },
+
+  { commune:"Cuers", nom:"Saint Jacques Les Genêts" },
+
+  { commune:"Hyères", nom:"Beauséjour" },
+  { commune:"Hyères", nom:"EHPAD du CH de Hyères" },
+  { commune:"Hyères", nom:"Héliotrope" },
+  { commune:"Hyères", nom:"La Louisiane (Korian)" },
+  { commune:"Hyères", nom:"Villa Eyras (Korian)" },
+
+  { commune:"La Crau", nom:"Au Bon Accueil" },
+  { commune:"La Londe-les-Maures", nom:"Résidence Parc Bellisa" },
+  { commune:"Le Lavandou", nom:"Le Grand Jardin" },
+  { commune:"Pierrefeu-du-Var", nom:"André Blanc" },
+  { commune:"Pignans", nom:"Pin et Soleil" },
+  { commune:"Puget-Ville", nom:"Sainte Philomène" },
+
+  { commune:"Solliès-Pont", nom:"Félix Pey" },
+  { commune:"Solliès-Pont", nom:"Les Figuiers" },
+  { commune:"Solliès-Toucas", nom:"Maison de Famille – Bastide Guirans" },
+
+  { commune:"Besse-sur-Issole", nom:"La Maison du Lac" },
+
+  { commune:"Brignoles", nom:"La Source" },
+  { commune:"Brignoles", nom:"L'Athénée (Korian)" },
+
+  { commune:"Carcès", nom:"Public Pasteur" },
+  { commune:"Cotignac", nom:"Résidence Xavier Marin" },
+  { commune:"Flassans-sur-Issole", nom:"L'Escandihado" },
+  { commune:"Garéoult", nom:"Plénitude" },
+  { commune:"La Roquebrussanne", nom:"La Provençale (Korian)" },
+  { commune:"Le Val", nom:"Notre Dame de Paracol (Domidep)" },
+  { commune:"Montfort-sur-Argens", nom:"Résidence Les Templiers" },
+
+  { commune:"Nans-les-Pins", nom:"Le Mont Aurélien" },
+  { commune:"Nans-les-Pins", nom:"Les Jardins de la Sainte Baume (Sedna)" },
+
+  { commune:"Rians", nom:"Résidence Saint Jacques (Rians)" },
+
+  { commune:"Saint-Julien", nom:"EHPAD Le Verdon" },
+
+  { commune:"Saint-Maximin-la-Sainte-Baume", nom:"Aux Trois Tilleuls" },
+  { commune:"Saint-Maximin-la-Sainte-Baume", nom:"Résidence Marie Magdeleine" },
+
+  { commune:"Saint-Zacharie", nom:"Saint Clair (Bridge)" },
+
+  { commune:"Seillons-Source-d'Argens", nom:"Le Vallon des Abeilles" },
+  { commune:"Tourves", nom:"La Marjolaine" }
+];
+
+/* =========================
+   TYPES (mêmes principes que ton montage)
+   ========================= */
+const TYPE_DEFS = {
+  AJ: [
+    "Aigue Marine","Mas des Sênes","L'Atrium (EMEIS)","Le Cap Sicié (Korian)","Les Oliviers (EMEIS)",
+    "Résidence Le Pardigaou (Colisée)","Les Jardins de Provence","Jeanne Marguerite",
+    "Les Amandiers de La Ressence","Notre Dame de la Paix","Saint Jacques Les Genêts",
+    "EHPAD du CH de Hyères","Résidence Parc Bellisa","Le Grand Jardin","Les Figuiers","La Marjolaine"
+  ],
+  ASH: [
+    "Aigue Marine","Clémenceau","Eden Roc","Mas des Sênes","Bellevue","L'Âge d'Or","L'Atrium (EMEIS)","Le Cap Sicié (Korian)",
+    "Les Jardins de Mar Vivo","Les Palmiers","Saint Honorat (EMEIS)","Toussaint Merle (CHITS)","Les Jardins de Thalassa",
+    "Les Oliviers (EMEIS)","Les Tamaris","Résidence Colonel Picot","Manon des Sources","Résidence Le Pardigaou (Colisée)",
+    "Canto Maï","L'Alexandra","Lou Jas – Association La Pervenche","Résidence Victoria (EMEIS)","Les Alizés (EMEIS)",
+    "MGEN de Saint-Cyr","Les Pins Bleus (Korian)","Bastide du Baou","La Pinède (Korian)","Le Rosaire (Korian)","Le Verger",
+    "Résidence Palmera","Les Amis des Aînés","La Rose de Noël","Les Charmettes","Les Jardins de Provence","Bastide Bonnetières",
+    "Jeanne Marguerite","La Colline de Sainte Musse (Le Cosor)","La Maison des Oliviers de Jeanne","La Marquisanne 1",
+    "La Marquisanne 2","La Minorque","La Rose des Vents","Le Saphir","Les Amandiers de La Ressence","Les Jardins du Revest",
+    "Les Pléiades","Notre Dame de la Paix","Renaissance Mayol","Résidence L'Amirauté","Saint François du Las (Korian)","Saint Maur",
+    "Sainte Catherine Labouré","Olive & Germain Braquehais","Saint Jacques Les Genêts","Beauséjour","EHPAD du CH de Hyères",
+    "Héliotrope","La Louisiane (Korian)","Villa Eyras (Korian)","Au Bon Accueil","Résidence Parc Bellisa","Le Grand Jardin",
+    "André Blanc","Pin et Soleil","Sainte Philomène","Félix Pey","Les Figuiers","Maison de Famille – Bastide Guirans",
+    "La Maison du Lac","La Source","L'Athénée (Korian)","Public Pasteur","Résidence Xavier Marin","L'Escandihado","Plénitude",
+    "La Provençale (Korian)","Notre Dame de Paracol (Domidep)","Résidence Les Templiers","Le Mont Aurélien",
+    "Les Jardins de la Sainte Baume (Sedna)","Résidence Saint Jacques (Rians)","EHPAD Le Verdon","Aux Trois Tilleuls",
+    "Résidence Marie Magdeleine","Saint Clair (Bridge)","Le Vallon des Abeilles","La Marjolaine"
+  ],
+  HT: [
+    "Clémenceau","L'Âge d'Or","Les Jardins de Mar Vivo","Toussaint Merle (CHITS)","Les Tamaris","Manon des Sources",
+    "Les Jardins de Provence","La Marquisanne 1","La Marquisanne 2","Renaissance Mayol","Olive & Germain Braquehais",
+    "Saint Jacques Les Genêts","Beauséjour","EHPAD du CH de Hyères","Félix Pey","Maison de Famille – Bastide Guirans",
+    "La Source","Notre Dame de Paracol (Domidep)","Résidence Saint Jacques (Rians)","EHPAD Le Verdon","Saint Clair (Bridge)"
+  ],
+  HTU: [
+    "La Source",
+  "Notre Dame de Paracol (Domidep)",
+  "Résidence Saint Jacques (Rians)",
+  "EHPAD Le Verdon",
+  "Saint Clair (Bridge)",
+  "Olive & Germain Braquehais",
+  "Saint Jacques Les Genêts",
+  "Beauséjour",
+  "EHPAD du CH de Hyères",
+  "Félix Pey",
+  "Maison de Famille – Bastide Guirans",
+  "Clémenceau",
+  "L'Âge d'Or",
+  "Les Jardins de Mar Vivo",
+  "Toussaint Merle (CHITS)",
+  "Les Tamaris",
+  "Manon des Sources",
+  "Les Jardins de Provence",
+  "La Marquisanne 1",
+  "La Marquisanne 2",
+  "Renaissance Mayol"
+  ],
+  UVP: [
+    "Aigue Marine","Mas des Sênes","Bellevue","L'Âge d'Or","Le Cap Sicié (Korian)","Les Jardins de Mar Vivo","Les Palmiers",
+    "Saint Honorat (EMEIS)","Toussaint Merle (CHITS)","Les Jardins de Thalassa","Les Oliviers (EMEIS)","Résidence Colonel Picot",
+    "Manon des Sources","Résidence Le Pardigaou (Colisée)","L'Alexandra","Lou Jas – Association La Pervenche",
+    "Résidence Victoria (EMEIS)","Les Alizés (EMEIS)","MGEN de Saint-Cyr","Les Pins Bleus (Korian)","Bastide du Baou",
+    "La Pinède (Korian)","Le Verger","Résidence Palmera","La Rose de Noël","Les Charmettes","Les Jardins de Provence",
+    "Bastide Bonnetières","La Colline de Sainte Musse (Le Cosor)","La Marquisanne 1","La Marquisanne 2","La Minorque",
+    "La Rose des Vents","Le Saphir","Les Amandiers de La Ressence","Les Jardins du Revest","Les Pléiades","Notre Dame de la Paix",
+    "Renaissance Mayol","Résidence L'Amirauté","Saint François du Las (Korian)","Saint Maur","Sainte Catherine Labouré",
+    "Olive & Germain Braquehais","Saint Jacques Les Genêts","La Louisiane (Korian)","Le Grand Jardin","André Blanc",
+    "Pin et Soleil","Les Figuiers","Maison de Famille – Bastide Guirans","L'Athénée (Korian)","L'Escandihado",
+    "Notre Dame de Paracol (Domidep)","Résidence Les Templiers","Les Jardins de la Sainte Baume (Sedna)",
+    "Résidence Saint Jacques (Rians)","EHPAD Le Verdon","Aux Trois Tilleuls","Résidence Marie Magdeleine","Le Vallon des Abeilles"
+  ]
+};
+
+const APPLY_HP_TO_ALL = true;
+
+/* =========================
+   OUTILS
+   ========================= */
+function norm(s){
+  return (s||"")
+    .toString()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[-'’]/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+
+function buildTypeIndex(){
+  const index = {};
+  for(const [type,names] of Object.entries(TYPE_DEFS)){
+    for(const n of (names||[])){
+      const k = norm(n);
+      if(!k) continue;
+      if(!index[k]) index[k] = new Set();
+      index[k].add(type);
+    }
+  }
+  if(APPLY_HP_TO_ALL){
+    for(const e of EHPADS){
+      const k = norm(e.nom);
+      if(!index[k]) index[k] = new Set();
+      index[k].add("HP");
+    }
+  }
+  return index;
+}
+const TYPE_INDEX = buildTypeIndex();
+
+function getTypesForEhpad(e){
+  const set = TYPE_INDEX[norm(e.nom)];
+  return set ? Array.from(set).sort() : [];
+}
+
+function selectedTypes(){
+  return Array.from(document.querySelectorAll(".typeFilter:checked")).map(x => x.value);
+}
+function matchesTypeFilters(e){
+  const sel = selectedTypes();
+  if(sel.length === 0) return true; // aucun filtre => tout
+  const types = getTypesForEhpad(e);
+  return sel.every(t => types.includes(t)); // mode "ET"
+}
+
+function createCard(e){
+  const types = getTypesForEhpad(e);
+  const badges = types.length
+    ? types.map(t => `<span class="badge">${t}</span>`).join(" ")
+    : `<span class="badge">EHPAD</span>`;
+
+  const d = document.createElement("div");
+  d.className = "card";
+  d.innerHTML = `
+    <h3>${e.nom}</h3>
+    <p class="muted">${e.commune}</p>
+    <div>${badges}</div>
+  `;
+  return d;
+}
+
+function renderList(containerId, emptyId, list){
+  const wrap = document.getElementById(containerId);
+  const empty = document.getElementById(emptyId);
+  wrap.innerHTML = "";
+
+  if(!list.length){
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+  list.forEach(e => wrap.appendChild(createCard(e)));
+}
+
+function sortList(list){
+  list.sort((a,b) =>
+    a.commune.localeCompare(b.commune,"fr",{sensitivity:"base"}) ||
+    a.nom.localeCompare(b.nom,"fr",{sensitivity:"base"})
+  );
+  return list;
+}
+
+/* =========================
+   MAIN
+   ========================= */
+const params = new URLSearchParams(window.location.search);
+const communeParam = params.get("commune") || "";
+document.getElementById("communeLabel").textContent = communeParam || "—";
+
+function update(){
+  const q = norm(document.getElementById("q").value);
+
+  let filtered = EHPADS.slice();
+
+  if(q){
+    filtered = filtered.filter(e => {
+      const types = getTypesForEhpad(e).join(" ");
+      return norm(e.nom).includes(q) || norm(e.commune).includes(q) || norm(types).includes(q);
+    });
+  }
+
+  filtered = filtered.filter(matchesTypeFilters);
+
+  const listCommune = communeParam
+    ? filtered.filter(e => norm(e.commune) === norm(communeParam))
+    : [];
+
+  const listAutres = communeParam
+    ? filtered.filter(e => norm(e.commune) !== norm(communeParam))
+    : filtered;
+
+  sortList(listCommune);
+  sortList(listAutres);
+
+  const blocCommune = document.getElementById("blocCommune");
+  const titreCommune = document.getElementById("titreCommune");
+  const blocAutres = document.getElementById("blocAutres");
+  const countAutres = document.getElementById("countAutres");
+
+  if(communeParam){
+    blocCommune.style.display = "block";
+    titreCommune.textContent = `EHPAD de ${communeParam} (${listCommune.length})`;
+    blocAutres.style.display = "block";
+    countAutres.textContent = String(listAutres.length);
+  }else{
+    blocCommune.style.display = "none";
+    blocAutres.style.display = "block";
+    countAutres.textContent = String(listAutres.length);
+  }
+
+  renderList("listCommune", "emptyCommune", listCommune);
+  renderList("listAutres", "emptyAutres", listAutres);
+}
+
+document.getElementById("q").addEventListener("input", update);
+document.querySelectorAll(".typeFilter").forEach(cb => cb.addEventListener("change", update));
+document.getElementById("resetFilters").addEventListener("click", ()=>{
+  document.getElementById("q").value = "";
+  document.querySelectorAll(".typeFilter").forEach(cb => cb.checked = false);
+  update();
+});
+
+update();
+</script>
+
+</body>
+</html>
